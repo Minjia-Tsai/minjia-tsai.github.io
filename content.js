@@ -20,13 +20,13 @@ window.MINJIA_CONTENT = {
       "id": "n1",
       "date": "2026-12-29",
       "title": "寫下〈數位轉型：知識工程再造〉，記錄我的兩次 AI 革命。",
-      "url": "#/blog/ai/"
+      "url": "/blog/ai/"
     },
     {
       "id": "n2",
       "date": "2026-11-16",
       "title": "ESOP 智慧文件檢視系統第一批上線。",
-      "url": "#/projects/esop/"
+      "url": "/projects/esop/"
     }
   ],
   "blog": [
@@ -49,7 +49,7 @@ window.MINJIA_CONTENT = {
       "category": "digital transformation",
       "metric": "內訓教材製作時間由 3 小時縮短至 10 分鐘。",
       "body": "## 我的角色\n\n知識架構整理、互動設計、開發與教學測試。\n\n## 手冊設計\n\n透過關鍵字雙向連結、視覺化參數模擬及程序書決策引導，讓學員從理論走到現場判斷。",
-      "url": "#/blog/ai/"
+      "url": "/blog/ai/"
     },
     {
       "id": "esop",

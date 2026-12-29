@@ -6,7 +6,7 @@ const $ = (s) => document.querySelector(s),
       /[&<>"']/g,
       (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
     ),
-  ok = (x) => /^(https?:\/\/|#\/|mailto:)/i.test(x || ""),
+  ok = (x) => /^(https?:\/\/|mailto:)/i.test(x || "") || validPath(x),
   img = (x) => /^data:image\/(png|jpeg|webp|gif);base64,/.test(x || ""),
   M = $("#modal"),
   L = $("#light"),
@@ -14,7 +14,7 @@ const $ = (s) => document.querySelector(s),
   labels = ["about", "blog", "projects", "cv", "3D printing", "drawings"],
   paths = ["", "blog", "projects", "cv", "3d-printing", "drawings"],
   keys = ["profile", "blog", "projects", "jobs", "printing", "drawings"];
-let studio = location.protocol === "file:";
+let studio = location.protocol === "file:" && !document.body.dataset.route;
 let db = window.MINJIA_CONTENT,
   page = 0,
   id = "",
@@ -22,8 +22,37 @@ let db = window.MINJIA_CONTENT,
   num = 0,
   idx = 0,
   timer;
-const link = (i, k = "") => "#/" + (i ? paths[i] + "/" : "") + (k ? k + "/" : ""),
-  siteName = () => db.profile[0].name.trim().split(/\s+/)[0],
+// 用共用 app.js 的位置判斷站點根目錄，適用 github.io/ 與 github.io/repo/。
+const siteRoot = new URL("./", document.currentScript.src);
+const template = studio ? document.documentElement.cloneNode(true) : null;
+const validPath = (value) =>
+  /^#?\/(?:(?:blog|projects|cv|3d-printing|drawings)(?:\/[a-z0-9-]+)?\/?)?$/.test(value || "");
+const defaultSlugs = { "blog/ai": "ai-revolution", "projects/learning": "msa" };
+function publicSlug(section, entry) {
+  return entry.slug || defaultSlugs[section + "/" + entry.id] || entry.id;
+}
+function lookup(i, k) {
+  return k && db[keys[i]]?.find((x) => x.id === k || publicSlug(paths[i], x) === k);
+}
+function link(i, k = "") {
+  const x = lookup(i, k);
+  const route = (i ? paths[i] + "/" : "") + (k ? (x ? publicSlug(paths[i], x) : k) + "/" : "");
+  return studio ? "#/" + route : new URL(route, siteRoot).href;
+}
+function destination(value) {
+  if (!validPath(value)) return value;
+  const [section, k] = value.replace(/^#?\//, "").split("/");
+  return link(Math.max(0, paths.indexOf(section)), k);
+}
+// 已分享的舊版網址會指向實際目錄，避免切換頁面時多留一筆瀏覽紀錄。
+function legacyRoute() {
+  if (!studio && location.hash.startsWith("#/") && validPath(location.hash)) {
+    location.replace(destination(location.hash));
+    return true;
+  }
+  return false;
+}
+const siteName = () => db.profile[0].name.trim().split(/\s+/)[0],
   nameHTML = () => {
     let a = siteName();
     return (
@@ -41,11 +70,7 @@ const link = (i, k = "") => "#/" + (i ? paths[i] + "/" : "") + (k ? k + "/" : ""
 const rootEl = document.documentElement;
 const looks = { base: "經典", dango: "丸子", pop: "普普", ink: "水墨" };
 let choice = "";
-const prefKey =
-  "minjia-look-" +
-  location.pathname
-    .replace(/(?:blog|projects|cv|3d-printing|drawings)(?:\/[^/]+)?\/(?:index\.html)?$/, "")
-    .replace(/index\.html$/, "");
+const prefKey = "minjia-look-" + siteRoot.pathname;
 if (!studio)
   try {
     choice = localStorage.getItem(prefKey);
@@ -151,7 +176,7 @@ mode();
 // 共用導覽列
 function navbar() {
   $("#nav").innerHTML =
-    `<a class="brand" href="#/" aria-label="首頁">${page ? nameHTML() : ""}</a><nav>${labels.map((l, i) => `<a href="${link(i)}" onclick="$('nav').classList.remove('open')" ${i === page ? 'class="active" aria-current="page"' : ""}>${l}</a>`).join("")}</nav>` +
+    `<a class="brand" href="${E(link(0))}" aria-label="首頁">${page ? nameHTML() : ""}</a><nav>${labels.map((l, i) => `<a href="${link(i)}" onclick="$('nav').classList.remove('open')" ${i === page ? 'class="active" aria-current="page"' : ""}>${l}</a>`).join("")}</nav>` +
     btn("search", "搜尋 Ctrl K", "findAll()") +
     btn(
       document.documentElement.classList.contains("dark") ? "sun" : "moon",
@@ -326,14 +351,18 @@ const image = (x, c = "") =>
 
 // 各分頁內容
 function about(p) {
-  return `<h1>${nameHTML()}</h1><p class="intro">${E(p.cn)}　${E(p.role)}</p><figure class="photo">${image(p)}<figcaption>${E(p.place)}<br>${E(p.email)}</figcaption></figure><div class="bio">${body(p.bio)}</div><div class="news"><h2>news</h2>${db.news.map((x) => `<p><b>${E(x.date)}</b><span>${ok(x.url) ? '<a href="' + E(x.url) + '">' + E(x.title) + "</a>" : E(x.title)}</span></p>`).join("")}</div><div class="social">${[
+  return `<h1>${nameHTML()}</h1><p class="intro">${E(p.cn)}　${E(p.role)}</p><figure class="photo">${image(p)}<figcaption>${E(p.place)}<br>${E(p.email)}</figcaption></figure><div class="bio">${body(p.bio)}</div><div class="news"><h2>news</h2>${db.news.map((x) => `<p><b>${E(x.date)}</b><span>${ok(x.url) ? '<a href="' + E(destination(x.url)) + '">' + E(x.title) + "</a>" : E(x.title)}</span></p>`).join("")}</div><div class="social">${[
     ["github", "GitHub", p.github],
     ["mail", "Email", p.email ? "mailto:" + p.email : ""],
     ["linkedin", "LinkedIn", p.linkedin],
     ["book-open", "Blog", link(1)],
     ["file-down", "CV", link(3)],
   ]
-    .map(([i, l, u]) => (ok(u) ? `<a href="${E(u)}" aria-label="${l}" title="${l}">${I(i)}</a>` : ""))
+    .map(([i, l, u]) =>
+      ok(u) || u === link(1) || u === link(3)
+        ? `<a href="${E(destination(u))}" aria-label="${l}" title="${l}">${I(i)}</a>`
+        : "",
+    )
     .join("")}<small>projects · field notes · curriculum vitae</small></div>`;
 }
 function body(t = "") {
@@ -400,7 +429,7 @@ function detail(x) {
           .map(([k, l]) => pair(l, x[k]))
           .join("")
       : ""
-  }${page === 1 ? "" : "<p>" + E(x.summary) + "</p>"}${x.metric ? "<blockquote>" + E(x.metric) + "</blockquote>" : ""}${body(x.body)}${ok(x.url) ? '<a class="outline" href="' + E(x.url) + '">' + (page === 4 ? "下載模型 ↗" : x.url.startsWith("#/blog/") ? "閱讀完整文章 →" : "開啟連結 ↗") + "</a>" : ""}</article>`;
+  }${page === 1 ? "" : "<p>" + E(x.summary) + "</p>"}${x.metric ? "<blockquote>" + E(x.metric) + "</blockquote>" : ""}${body(x.body)}${ok(x.url) ? '<a class="outline" href="' + E(destination(x.url)) + '">' + (page === 4 ? "下載模型 ↗" : x.url.replace(/^#/, "").startsWith("/blog/") ? "閱讀完整文章 →" : "開啟連結 ↗") + "</a>" : ""}</article>`;
 }
 function blog(p) {
   const tags = (x) =>
@@ -492,17 +521,27 @@ function light(i) {
     "</div>" +
     E(x.body);
   if (!L.open) L.showModal();
+  if (!studio) {
+    history.replaceState(null, "", link(5, x.id));
+    id = x.id;
+    document.body.dataset.route = paths[5] + "/" + publicSlug(paths[5], x) + "/";
+  }
 }
 
-// 依照網址中的 #/ 路徑切換分頁
+// 公開版讀取每個目錄的頁面路徑，本機編輯器則用雜湊切換。
 function render() {
   paintPage(db.profile[0]);
-  let [slug, item] = location.hash.replace(/^#\/?/, "").split("/");
+  const route = studio ? location.hash.slice(2) : document.body.dataset.route || "";
+  let [slug, item] = route.split("/");
   page = Math.max(0, paths.indexOf(slug));
   id = item || "";
   const p = db.profile[0],
     a = db[keys[page]],
-    x = a.find((v) => v.id === id);
+    x = lookup(page, id);
+  if (!studio && id && !x) {
+    location.replace(link(page));
+    return;
+  }
   navbar();
   document.title = siteName() + " · " + (x?.title || labels[page]);
   $("footer").innerHTML =
@@ -530,7 +569,7 @@ function render() {
                   a
                     .map(
                       (x, i) =>
-                        `<button class="art" onclick="light(${i})">${image(x)}<span>${E(x.title)}　${E(x.date)}</span></button>`,
+                        `<a class="art" href="${link(5, x.id)}" onclick="event.preventDefault();light(${i})">${image(x)}<span>${E(x.title)}　${E(x.date)}</span></a>`,
                     )
                     .join("") +
                   "</div>" +
@@ -617,6 +656,7 @@ function toast(t) {
   timer = setTimeout(() => ($("#toast").hidden = true), 3600);
 }
 window.addEventListener("hashchange", () => {
+  if (legacyRoute()) return;
   M.close();
   L.close();
   tag = "";
@@ -635,6 +675,14 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+L.addEventListener("close", () => {
+  if (page !== 5) return;
+  if (!studio) {
+    history.replaceState(null, "", link(5));
+    document.body.dataset.route = paths[5] + "/";
+    id = "";
+  } else if (location.hash.startsWith("#/drawings/")) history.replaceState(null, "", link(5));
+});
 // 公開站不載入編輯器。直接開啟本機檔案時，等編輯器準備好再顯示。
 if (studio) {
   const editor = document.createElement("script");
@@ -649,7 +697,7 @@ if (studio) {
     toast("本機預覽：請將 editor.js 放在相同資料夾以啟用管理功能。");
   };
   document.body.appendChild(editor);
-} else render();
+} else if (!legacyRoute()) render();
 
 // 圖示集中於檔尾，網站不需要連線到外部圖示服務。
 function siteIcons() {
