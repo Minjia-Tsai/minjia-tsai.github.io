@@ -1,186 +1,26 @@
-<!DOCTYPE html>
-<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>個人履歷與作品集</title><style>
-:root{--ink:#1c2e39;--muted:#596b74;--accent:#16756d;--line:#dce5e6;--paper:#fff;--canvas:#eef1f2}
-*{box-sizing:border-box}
-body{margin:0;background:var(--canvas);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",Arial,sans-serif;font-size:13px;line-height:1.6}
-button{font:inherit;cursor:pointer}
-.toolbar{max-width:210mm;margin:24px auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 3px}
-.toolbar-title{font-weight:700;font-size:14px}
-.toolbar-hint{font-size:11px;color:var(--muted)}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-button{border:1px solid #cdd9dc;background:white;border-radius:7px;color:var(--ink);font-weight:650;padding:8px 13px;transition:background .15s}
-button:hover{background:#e4eeee}button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-button.primary{background:var(--ink);color:white;border-color:var(--ink)}button.primary:hover{background:#304c5b}
-.resume{width:210mm;min-height:297mm;margin:0 auto 32px;padding:15mm 16mm 13mm;background:var(--paper);box-shadow:0 8px 32px #21333d15}
-.header{padding:0 0 22px;border-bottom:2px solid var(--ink)}
-.name{font-size:36px;line-height:1.28;letter-spacing:3px;margin:0 0 5px;font-weight:750}
-.role{font-size:17px;color:var(--accent);font-weight:700;letter-spacing:.35px;margin:0 0 12px}
-.contact{display:flex;flex-wrap:wrap;gap:2px 14px;color:var(--muted);font-size:11px;align-items:center}
-.contact span{overflow-wrap:anywhere}
-.section{margin-top:19px;break-inside:avoid}
-.section-title{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:13px;letter-spacing:1.5px;line-height:1.45;font-weight:800;color:var(--accent)}
-.section-title::after{content:"";flex:1;height:1px;background:var(--line)}
-.section-title small{font-size:9px;font-weight:600;color:#75848a;letter-spacing:1px}
-p{margin:0}
-.entry+.entry{margin-top:13px}
-.entry-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-.entry-heading h3{margin:0;font-size:13.5px;font-weight:750;line-height:1.5}
-.period{font-size:11px;color:var(--muted);white-space:nowrap}
-.sub{font-size:11.5px;color:var(--muted);margin:1px 0 4px}
-ul{padding-left:1.35em;margin:5px 0 0}
-li{padding-left:1px;margin:2px 0}
-li::marker{color:var(--accent)}
-.project-name{font-weight:750;font-size:13px}
-.project+.project{margin-top:8px}
-.project p{margin-top:2px}
-.skills{display:grid;grid-template-columns:95px 1fr;gap:5px 12px;font-size:12px}
-.skill-label{font-weight:750;color:var(--ink)}
-.education .entry-heading h3{font-size:13px}
-.education .entry+.entry{margin-top:5px}
-[contenteditable]:not([contenteditable="false"]){outline:1px dashed #8abbb7;border-radius:3px;cursor:text}
-[contenteditable]:not([contenteditable="false"]):focus{outline:2px solid var(--accent);background:#f4fbfa}
-.editing [data-edit]{min-width:12px}
-[data-edit]{overflow-wrap:anywhere}
-@media(max-width:830px){.toolbar{padding:0 16px;margin-top:16px}.resume{width:calc(100% - 24px);min-height:auto;padding:30px 24px}.name{font-size:32px}.entry-heading{align-items:flex-start}.period{white-space:normal;text-align:right}.contact{gap:5px 10px}}
-@media(max-width:480px){.role{font-size:15px}.resume{padding:25px 19px}.skills{grid-template-columns:80px 1fr}.entry-heading{flex-wrap:wrap;gap:2px}.period{text-align:left}.toolbar{gap:8px}.actions{gap:6px}button{padding:7px 10px}}
-@page{size:A4;margin:0}
-@media print{html,body{width:210mm;margin:0;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar{display:none!important}.resume{width:210mm;min-height:297mm;margin:0;padding:15mm 16mm 13mm;box-shadow:none} [contenteditable]:not([contenteditable="false"]){outline:none!important;background:none!important}.entry,.project{break-inside:avoid}}
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Minjia</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <noscript>請開啟 JavaScript 瀏覽作品集。</noscript>
+    <header>
+      <div class="wrap" id="nav"></div>
+      <div id="line"></div>
+    </header>
+    <main></main>
+    <footer></footer>
+    <button id="top" hidden aria-label="回到頂端" onclick="scrollTo(0,0)">↑</button>
+    <dialog id="modal"></dialog>
+    <dialog id="light"></dialog>
+    <div id="toast" hidden role="status"></div>
 
-:root{--ink:#1c2e39;--muted:#64747d;--accent:#16756d;--line:#dce5e6;--canvas:#f5f7f7}
-body{font-size:14px;line-height:1.7}
-[hidden]{display:none!important}
-.app{max-width:1440px;margin:0 auto;min-height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
-.sidebar{position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid var(--line);padding:34px 23px;display:flex;flex-direction:column;gap:34px}
-.brand{font-size:18px;font-weight:800;letter-spacing:-.4px;margin:0}.brand-sub{font-size:11px;color:var(--muted);margin-top:6px}
-.avatar{width:43px;height:43px;border-radius:12px;color:white;background:var(--ink);display:grid;place-items:center;font-weight:700;font-size:18px;margin-bottom:12px}
-.nav{display:grid;gap:6px}.nav a{color:#53636d;text-decoration:none;padding:11px 12px;border-radius:7px;font-weight:650;display:flex;align-items:center;gap:12px}.nav a:hover{background:#eff5f4}.nav a.active{background:#e4f0ed;color:#10685e}.nav-icon{width:18px;text-align:center;font-size:16px}
-.side-bottom{margin-top:auto;font-size:12px;color:var(--muted)}.side-bottom p{overflow-wrap:anywhere}
-.shell{min-width:0;padding:30px 44px 52px}
-.sitebar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:38px}.sitebar .hint{font-size:12px;color:var(--muted)}.sitebar .actions{margin-left:auto}
-.panel{max-width:1050px;margin:auto}.panel h1{font-size:clamp(30px,4vw,50px);line-height:1.18;letter-spacing:-1.4px;margin:0 0 14px;overflow-wrap:anywhere}.panel h2{font-size:20px;line-height:1.4;margin:0 0 15px}.panel .lead{font-size:16px;line-height:1.8;color:var(--muted);max-width:780px}
-.hero{border-bottom:1px solid var(--line);padding:12px 0 32px;display:grid;grid-template-columns:1fr 220px;gap:32px;align-items:center}.eyebrow{font-size:12px;color:var(--accent);font-weight:750;margin-bottom:12px}.hero .lead{max-width:670px}.hero-aside{padding:20px;background:#e9f1ef;border-radius:12px}.hero-aside strong{display:block;font-size:28px;line-height:1.3;color:var(--accent);margin:5px 0}.hero-aside p{font-size:12px;color:#496b66}.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.btn-link{display:inline-block;text-decoration:none;background:var(--ink);color:#fff;border-radius:7px;padding:9px 16px;font-weight:650}.btn-link.secondary{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn-link:hover{opacity:.85}
-.panel-section{margin-top:36px}.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px}.section-heading h2{margin:0}
-.project-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.project-card{border:1px solid var(--line);border-radius:12px;background:white;overflow:hidden;display:flex;flex-direction:column}.project-body{padding:19px;display:flex;flex-direction:column;flex:1}.project-body h3{margin:6px 0;font-size:18px;line-height:1.35}.project-body p{color:var(--muted);font-size:13px;line-height:1.65}.category{font-size:11px;letter-spacing:.2px;color:var(--accent);font-weight:750}.stackline{color:#69807f!important;font-size:11px!important;margin:12px 0}.text-link{color:var(--accent);font-weight:700;text-decoration:none;font-size:13px;align-self:flex-start}.project-body .text-link{margin-top:auto;padding-top:12px}.text-link:hover,.back:hover{text-decoration:underline}
-.cover{height:155px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;text-decoration:none;isolation:isolate}.cover.docs{background:#dcecea}.cover.workflow{background:#e3e9f2}.cover.learning{background:#f0e7da}.cover-caption{position:absolute;bottom:7px;left:10px;font-size:9px;color:#425b62;font-weight:600;z-index:2}
-.mini-window{width:75%;border-radius:7px;border:1px solid #b3cbc9;background:#fff;overflow:hidden;box-shadow:0 7px 18px #375a6420}.mini-top{height:23px;background:#f2f6f6;display:flex;align-items:center;padding:0 8px;gap:4px;color:#657c7b;font-size:9px}.mini-top i{display:block;width:5px;height:5px;background:#a5bbbb;border-radius:50%}.mini-top span{margin-left:auto}.mini-doc{display:grid;grid-template-columns:35% 65%;height:85px}.mini-lines{padding:8px 7px;background:#f1f6f6;border-right:1px solid #dce5e6}.mini-lines i,.mini-page i{display:block;background:#d5e1df;border-radius:3px;height:4px;margin:6px 0}.mini-lines b{display:block;background:#5ba699;height:7px;border-radius:2px}.mini-page{padding:8px 15px;color:#557a7a;font-size:10px}.mini-page i:nth-child(even){width:85%}
-.mini-flow{display:flex;align-items:center;position:absolute;top:32px;left:12%;right:12%;gap:4px}.mini-flow div{flex:1;font-size:10px;color:#425a7d;background:white;border-radius:5px;padding:6px 2px;text-align:center;box-shadow:0 3px 7px #52759d15}.mini-flow i{height:1px;background:#8dabc6;flex:.25}.mini-stats{height:55px;display:flex;align-items:end;gap:9px;position:absolute;bottom:22px;left:22%;right:22%;border-bottom:1px solid #8dabc6}.mini-stats b{background:#6886ad;border-radius:3px 3px 0 0;flex:1}.mini-stats b:nth-child(2n){background:#97b2cd}
-.mini-chart{width:66%;height:94px;border-radius:7px;background:#fff;box-shadow:0 7px 18px #8c715024;padding:12px}.chart-grid{height:48px;display:flex;align-items:end;gap:5px;border-bottom:1px solid #bda889;position:relative}.chart-grid i{flex:1;background:#bf9b68;border-radius:3px 3px 0 0;height:15%}.chart-grid i:nth-child(2),.chart-grid i:nth-child(6){height:42%}.chart-grid i:nth-child(3),.chart-grid i:nth-child(5){height:75%}.chart-grid i:nth-child(4){height:100%}.mini-control{height:5px;margin-top:13px;background:#e2d5bf;border-radius:5px;position:relative}.mini-control b{display:block;width:60%;height:5px;background:#bf9b68;border-radius:5px}.mini-control i{position:absolute;left:60%;top:-3px;width:11px;height:11px;border-radius:50%;background:#9b7549}
-.experience-card{background:white;border:1px solid var(--line);border-radius:12px;padding:25px;margin-top:18px}.experience-card h2{margin-bottom:5px}.experience-card h3{font-size:15px;margin:22px 0 6px}.experience-card .period{font-size:13px}.experience-card ul{margin-top:14px}.skill-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.skill-box{background:white;border:1px solid var(--line);border-radius:10px;padding:18px}.skill-box h3{margin:0 0 6px;font-size:14px}.skill-box p{font-size:13px;color:var(--muted)}
-.detail .back{display:inline-block;margin:0 0 24px;color:var(--accent);font-size:13px;text-decoration:none}.detail-header{display:grid;grid-template-columns:1fr 200px;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:25px}.detail-header h1{font-size:36px;margin:8px 0}.impact{background:#e4f0ed;border-radius:10px;padding:20px}.impact span{color:#466d66;font-size:12px}.impact strong{display:block;font-size:28px;line-height:1.3;margin-top:6px;color:var(--accent)}.detail-content{display:grid;grid-template-columns:1.3fr 1fr;gap:28px;margin-top:25px}.case-copy section{background:white;border:1px solid var(--line);padding:20px;border-radius:10px;margin-bottom:14px}.case-copy h2{font-size:16px;margin:0 0 8px}.case-copy p{color:#435760}.case-media{min-width:0}.case-visual{height:240px;border-radius:10px}.case-visual img{width:100%;height:100%;object-fit:contain;background:#fff}.case-visual .mini-window{max-width:285px}.case-visual .mini-doc{height:120px}.case-visual .mini-flow{top:55px}.case-visual .mini-stats{height:90px;bottom:30px}.case-visual .mini-chart{height:130px}.case-visual .chart-grid{height:78px}.muted{color:var(--muted);font-size:12px;margin:10px 0}.link-entry{margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:10px;background:#fff}.link-entry h3{font-size:14px;margin:0 0 8px}.link-entry [data-url]{display:block;word-break:break-all;min-height:24px}.edit-only{display:none!important}body.editing .edit-only{display:block!important}body.editing .media-actions{display:flex!important;gap:6px;flex-wrap:wrap;margin-top:10px}.upload{font-size:13px;background:white;border:1px solid #cdd9dc;padding:8px 13px;border-radius:7px;font-weight:650;cursor:pointer}.upload input{display:none}
-.resume-view{max-width:840px}.resume-view .resume{font-size:13px;line-height:1.6;margin:0 auto;max-width:100%}.resume-view .resume h1.name{font-size:36px;letter-spacing:3px;margin:0 0 5px}.resume-view .resume h2.section-title{font-size:13px;margin:0 0 10px}.resume-view .resume .entry-heading h3{font-size:13.5px}.resume-view .resume .project{margin-top:8px}.resume-intro{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap}.resume-intro h1{font-size:26px;margin:0}
-@media(max-width:1050px){.app{grid-template-columns:200px minmax(0,1fr)}.shell{padding:25px}.sidebar{padding:25px 16px}.hero{grid-template-columns:1fr}.hero-aside{max-width:340px}.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.detail-content{grid-template-columns:1fr}.case-media{max-width:580px}}
-@media(max-width:700px){.app{display:block}.sidebar{height:auto;position:static;padding:18px 20px;gap:15px;border-bottom:1px solid var(--line);border-right:0}.brand-sub,.side-bottom,.avatar{display:none}.nav{display:flex;gap:4px;flex-wrap:wrap}.nav a{padding:7px 9px;font-size:12px}.nav-icon{display:none}.shell{padding:20px 15px 40px}.sitebar{margin-bottom:20px}.sitebar .actions{margin-left:0}.hero{padding-top:0}.project-grid,.skill-grid{grid-template-columns:1fr}.detail-header{grid-template-columns:1fr}.impact{max-width:320px}.detail-header h1{font-size:28px}.project-card .cover{height:180px}.resume-view .resume{width:100%;padding:24px 18px}}
-@media print{body{background:white!important;width:210mm!important;min-height:0}.app{display:block!important;min-height:0;max-width:none}.sidebar,.sitebar,.resume-intro,.panel:not(.resume-view){display:none!important}.shell{padding:0!important}.resume-view[hidden],.resume-view{display:block!important;max-width:none!important;margin:0!important}.resume-view .resume{width:210mm!important;max-width:none!important;min-height:297mm!important;margin:0!important;padding:15mm 16mm 13mm!important;box-shadow:none!important}.resume-view .resume [data-edit]{outline:none!important;background:none!important}.resume-view .resume .entry-heading{flex-wrap:nowrap!important}.resume-view .resume .skills{grid-template-columns:95px 1fr!important}}
-</style></head>
-<body><div class="app"><aside class="sidebar">
-<div><div class="avatar" aria-hidden="true">M</div><div class="brand"><span data-edit data-sync="name">你的姓名</span></div><div class="brand-sub">Professional Portfolio</div></div>
-<nav class="nav" aria-label="主要導覽"><a href="#home" data-nav="home"><span class="nav-icon">⌂</span>個人首頁</a><a href="#experience" data-nav="experience"><span class="nav-icon">◷</span>工作經歷</a><a href="#portfolio" data-nav="portfolio"><span class="nav-icon">▦</span>作品集</a><a href="#resume" data-nav="resume"><span class="nav-icon">▤</span>正式履歷</a></nav>
-<div class="side-bottom"><p><span data-edit data-sync="location">台灣・台南</span></p><p><span data-edit data-sync="email">your.email@example.com</span></p><p><span data-edit data-sync="linkedin">linkedin.com/in/your-profile</span></p></div>
-</aside><main class="shell">
-<header class="sitebar"><div id="hint" class="hint" role="status">履歷與作品集</div><div class="actions"><button id="edit" type="button" aria-pressed="false">編輯內容</button><button id="save" type="button">儲存 HTML</button><button class="primary" id="print" type="button">履歷 PDF</button></div></header>
-<section class="panel" data-page="home">
-<div class="hero"><div><div class="eyebrow"><span data-edit>數位轉型 · AI 解決方案 · 品質管理</span></div><h1><span data-edit>將複雜的流程，轉化為實用的數位解決方案。</span></h1><p class="lead"><span data-edit data-sync="summary">具製造業品質管理與 ISO 系統實務經驗，擅長從現場需求出發，將複雜的作業流程轉化為可維護、可擴充的數位解決方案。結合 AI 輔助開發、企業流程自動化與資料分析，從需求評估、系統設計到實際導入，推動跨部門效率改善。</span></p><div class="hero-actions"><a class="btn-link" href="#portfolio">探索作品集</a><a class="btn-link secondary" href="#resume">查看正式履歷</a></div></div><div class="hero-aside"><p>製造業實務經驗</p><strong><span data-edit>7–8 年</span></strong><p><span data-edit>品質管理 × 流程再造 × 系統開發</span></p></div></div>
-<div class="panel-section"><div class="section-heading"><h2>精選作品</h2><a class="text-link" href="#portfolio">查看全部 ↗</a></div><div class="project-grid"><article class="project-card"><a class="cover docs" href="#project-esop" aria-label="查看ESOP 智慧文件檢視系統案例"><div class="mini-window"><div class="mini-top"><i></i><i></i><i></i><span>文件檢視</span></div><div class="mini-doc"><div class="mini-lines"><b></b><i></i><i></i><i></i><i></i></div><div class="mini-page"><b>SOP</b><i></i><i></i><i></i><i></i></div></div></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="esop-category">Web 系統</span></span><h3><span data-edit data-sync="esop-title">ESOP 智慧文件檢視系統</span></h3><p><span data-edit data-sync="esop-desc">將現場紙本 SOP 轉化為可依工單、料號與版本即時查閱的數位文件系統。</span></p><p class="stackline"><span data-edit data-sync="esop-stack">React · Node.js · MongoDB</span></p><a class="text-link" href="#project-esop">閱讀案例 <span aria-hidden="true">↗</span></a></div></article><article class="project-card"><a class="cover workflow" href="#project-quality" aria-label="查看品質巡檢與流程自動化平台案例"><div class="mini-flow"><div>巡檢</div><i></i><div>確認</div><i></i><div>通知</div></div><div class="mini-stats"><b style="height:38%"></b><b style="height:64%"></b><b style="height:45%"></b><b style="height:85%"></b><b style="height:68%"></b><b style="height:95%"></b></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="quality-category">流程自動化</span></span><h3><span data-edit data-sync="quality-title">品質巡檢與流程自動化平台</span></h3><p><span data-edit data-sync="quality-desc">整合 IPQC 巡檢、FAI 首五確認與異常通知，將資料收集與追蹤集中管理。</span></p><p class="stackline"><span data-edit data-sync="quality-stack">Power Platform · React · Node.js</span></p><a class="text-link" href="#project-quality">閱讀案例 <span aria-hidden="true">↗</span></a></div></article><article class="project-card"><a class="cover learning" href="#project-learning" aria-label="查看AI 輔助互動式知識教材案例"><div class="mini-chart"><div class="chart-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-control"><b></b><i></i></div></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="learning-category">AI 應用</span></span><h3><span data-edit data-sync="learning-title">AI 輔助互動式知識教材</span></h3><p><span data-edit data-sync="learning-desc">將傳統靜態教材改造成具視覺化模擬、知識關聯及決策引導的互動式手冊。</span></p><p class="stackline"><span data-edit data-sync="learning-stack">Claude · Web Application</span></p><a class="text-link" href="#project-learning">閱讀案例 <span aria-hidden="true">↗</span></a></div></article></div></div>
-<div class="panel-section"><h2>核心能力</h2><div class="skill-grid"><div class="skill-box"><h3><span data-edit>系統設計與整合</span></h3><p><span data-edit>React、Node.js、MongoDB、REST API</span></p></div><div class="skill-box"><h3><span data-edit>流程自動化與資料分析</span></h3><p><span data-edit>Power Apps、Power Automate、Power BI</span></p></div><div class="skill-box"><h3><span data-edit>製造業領域專業</span></h3><p><span data-edit>ISO 9001、品質工程、文件管制</span></p></div></div></div>
-</section>
-<section class="panel" data-page="experience" hidden><h1>工作經歷</h1><p class="lead">從製造業現場的品質管理經驗，延伸到跨領域系統設計與數位化改善。</p>
-<article class="experience-card"><div class="entry-heading"><h2><span data-edit data-sync="job">品質工程師／數位轉型專案負責人</span></h2><span class="period"><span data-edit data-sync="job-date">20XX.XX – 至今</span></span></div><p class="sub"><span data-edit data-sync="company">公司名稱｜製造業・品質管理</span></p><h3>主要職責</h3><ul><li><span data-edit>儀器校正、品質管理、ISO 9001／ESD 與文件管制。</span></li><li><span data-edit>跨部門流程需求分析、評估成本與技術可行性。</span></li><li><span data-edit>設計與導入企業應用、流程自動化及視覺化管理工具。</span></li></ul><h3>相關專案</h3><ul><li><a class="text-link" href="#project-esop"><span data-sync="esop-title">ESOP 智慧文件檢視系統</span> ↗</a></li><li><a class="text-link" href="#project-quality"><span data-sync="quality-title">品質巡檢與流程自動化平台</span> ↗</a></li><li><a class="text-link" href="#project-learning"><span data-sync="learning-title">AI 輔助互動式知識教材</span> ↗</a></li></ul></article>
-<article class="experience-card"><div class="entry-heading"><h2><span data-edit>前一段工作職稱</span></h2><span class="period"><span data-edit>20XX.XX – 20XX.XX</span></span></div><p class="sub"><span data-edit>公司名稱｜部門名稱</span></p><p><span data-edit>補充工作職責、專業能力及可量化成果。</span></p></article>
-<article class="experience-card"><h2>教育背景</h2><p><span data-edit>國立成功大學｜地球科學研究所・碩士</span></p><p><span data-edit>國立臺中教育大學｜科學應用與推廣學系・學士</span></p></article></section>
-<section class="panel" data-page="portfolio" hidden><h1>作品集</h1><p class="lead">系統設計、流程自動化與 AI 應用的實務案例。</p><div class="panel-section project-grid"><article class="project-card"><a class="cover docs" href="#project-esop" aria-label="查看ESOP 智慧文件檢視系統案例"><div class="mini-window"><div class="mini-top"><i></i><i></i><i></i><span>文件檢視</span></div><div class="mini-doc"><div class="mini-lines"><b></b><i></i><i></i><i></i><i></i></div><div class="mini-page"><b>SOP</b><i></i><i></i><i></i><i></i></div></div></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="esop-category">Web 系統</span></span><h3><span data-edit data-sync="esop-title">ESOP 智慧文件檢視系統</span></h3><p><span data-edit data-sync="esop-desc">將現場紙本 SOP 轉化為可依工單、料號與版本即時查閱的數位文件系統。</span></p><p class="stackline"><span data-edit data-sync="esop-stack">React · Node.js · MongoDB</span></p><a class="text-link" href="#project-esop">閱讀案例 <span aria-hidden="true">↗</span></a></div></article><article class="project-card"><a class="cover workflow" href="#project-quality" aria-label="查看品質巡檢與流程自動化平台案例"><div class="mini-flow"><div>巡檢</div><i></i><div>確認</div><i></i><div>通知</div></div><div class="mini-stats"><b style="height:38%"></b><b style="height:64%"></b><b style="height:45%"></b><b style="height:85%"></b><b style="height:68%"></b><b style="height:95%"></b></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="quality-category">流程自動化</span></span><h3><span data-edit data-sync="quality-title">品質巡檢與流程自動化平台</span></h3><p><span data-edit data-sync="quality-desc">整合 IPQC 巡檢、FAI 首五確認與異常通知，將資料收集與追蹤集中管理。</span></p><p class="stackline"><span data-edit data-sync="quality-stack">Power Platform · React · Node.js</span></p><a class="text-link" href="#project-quality">閱讀案例 <span aria-hidden="true">↗</span></a></div></article><article class="project-card"><a class="cover learning" href="#project-learning" aria-label="查看AI 輔助互動式知識教材案例"><div class="mini-chart"><div class="chart-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-control"><b></b><i></i></div></div><span class="cover-caption">專案架構示意</span></a><div class="project-body"><span class="category"><span data-edit data-sync="learning-category">AI 應用</span></span><h3><span data-edit data-sync="learning-title">AI 輔助互動式知識教材</span></h3><p><span data-edit data-sync="learning-desc">將傳統靜態教材改造成具視覺化模擬、知識關聯及決策引導的互動式手冊。</span></p><p class="stackline"><span data-edit data-sync="learning-stack">Claude · Web Application</span></p><a class="text-link" href="#project-learning">閱讀案例 <span aria-hidden="true">↗</span></a></div></article></div></section>
-<section class="panel detail" data-page="project-esop" hidden>
- <a class="back" href="#portfolio">← 返回作品集</a>
- <div class="detail-header"><div><div class="category"><span data-edit data-sync="esop-category">Web 系統</span></div><h1><span data-edit data-sync="esop-title">ESOP 智慧文件檢視系統</span></h1><p class="lead"><span data-edit data-sync="esop-desc">將現場紙本 SOP 轉化為可依工單、料號與版本即時查閱的數位文件系統。</span></p><div class="stackline"><span data-edit data-sync="esop-stack">React · Node.js · MongoDB</span></div></div><div class="impact"><span><span data-edit>每月紙張用量（張）</span></span><strong><span data-edit>6,000 → 20</span></strong></div></div>
- <div class="detail-content"><div class="case-copy">
- <section><h2>問題與背景</h2><p><span data-edit>紙本文管流程需要反覆簽收、回收與版本核對，且現場可能取得過期文件。</span></p></section>
- <section><h2>解決方案</h2><p><span data-edit>從 Excel 文件解析、版本識別、PDF/JPG 轉檔到 Web 檢視器，建立可依工單及適用性判斷的查詢流程。</span></p></section>
- <section><h2>我的角色</h2><p><span data-edit>需求分析、架構設計、前後端開發、導入驗證與使用者教學。</span></p></section>
- <section><h2>導入成效</h2><p><span data-edit>每月紙張使用量由約 6,000 張降低至 20 張；降低重複簽收、回收及核對工作。</span></p></section>
- </div><aside class="case-media"><div class="case-visual cover docs" data-media><div class="mini-window"><div class="mini-top"><i></i><i></i><i></i><span>文件檢視</span></div><div class="mini-doc"><div class="mini-lines"><b></b><i></i><i></i><i></i><i></i></div><div class="mini-page"><b>SOP</b><i></i><i></i><i></i><i></i></div></div></div><span class="cover-caption">專案架構示意</span></div><div class="edit-only media-actions"><label class="upload">上傳作品截圖<input type="file" accept="image/*" data-upload></label><button data-remove type="button">移除圖片</button></div><p class="muted">可在編輯模式替換為實際作品畫面。</p><div class="link-entry"><h3>作品連結</h3><p class="edit-only">輸入公開展示、GitHub 或介紹網址：</p><span class="edit-only" data-edit data-url>https://</span><a class="external text-link" hidden target="_blank" rel="noopener noreferrer">開啟作品 ↗</a><span class="no-url muted">尚未設定公開連結</span></div></aside></div>
- </section><section class="panel detail" data-page="project-quality" hidden>
- <a class="back" href="#portfolio">← 返回作品集</a>
- <div class="detail-header"><div><div class="category"><span data-edit data-sync="quality-category">流程自動化</span></div><h1><span data-edit data-sync="quality-title">品質巡檢與流程自動化平台</span></h1><p class="lead"><span data-edit data-sync="quality-desc">整合 IPQC 巡檢、FAI 首五確認與異常通知，將資料收集與追蹤集中管理。</span></p><div class="stackline"><span data-edit data-sync="quality-stack">Power Platform · React · Node.js</span></div></div><div class="impact"><span><span data-edit>產線管理範圍</span></span><strong><span data-edit>S1–S12</span></strong></div></div>
- <div class="detail-content"><div class="case-copy">
- <section><h2>問題與背景</h2><p><span data-edit>巡檢與首件確認涉及多線別、多班別，人工紀錄易造成資料分散及進度追蹤困難。</span></p></section>
- <section><h2>解決方案</h2><p><span data-edit>將產線、班別、檢驗結果、審核與異常通知整合至應用程式，並建立進度看板。</span></p></section>
- <section><h2>我的角色</h2><p><span data-edit>現場流程分析、資料模型設計、功能開發與測試。</span></p></section>
- <section><h2>導入成效</h2><p><span data-edit>建立可追溯的巡檢紀錄與進度視圖，減少人工彙整需求。實際量化數據可另行補充。</span></p></section>
- </div><aside class="case-media"><div class="case-visual cover workflow" data-media><div class="mini-flow"><div>巡檢</div><i></i><div>確認</div><i></i><div>通知</div></div><div class="mini-stats"><b style="height:38%"></b><b style="height:64%"></b><b style="height:45%"></b><b style="height:85%"></b><b style="height:68%"></b><b style="height:95%"></b></div><span class="cover-caption">專案架構示意</span></div><div class="edit-only media-actions"><label class="upload">上傳作品截圖<input type="file" accept="image/*" data-upload></label><button data-remove type="button">移除圖片</button></div><p class="muted">可在編輯模式替換為實際作品畫面。</p><div class="link-entry"><h3>作品連結</h3><p class="edit-only">輸入公開展示、GitHub 或介紹網址：</p><span class="edit-only" data-edit data-url>https://</span><a class="external text-link" hidden target="_blank" rel="noopener noreferrer">開啟作品 ↗</a><span class="no-url muted">尚未設定公開連結</span></div></aside></div>
- </section><section class="panel detail" data-page="project-learning" hidden>
- <a class="back" href="#portfolio">← 返回作品集</a>
- <div class="detail-header"><div><div class="category"><span data-edit data-sync="learning-category">AI 應用</span></div><h1><span data-edit data-sync="learning-title">AI 輔助互動式知識教材</span></h1><p class="lead"><span data-edit data-sync="learning-desc">將傳統靜態教材改造成具視覺化模擬、知識關聯及決策引導的互動式手冊。</span></p><div class="stackline"><span data-edit data-sync="learning-stack">Claude · Web Application</span></div></div><div class="impact"><span><span data-edit>知識工程再造</span></span><strong><span data-edit>互動式</span></strong></div></div>
- <div class="detail-content"><div class="case-copy">
- <section><h2>問題與背景</h2><p><span data-edit>靜態教材不易呈現抽象統計概念與實際製程決策之間的關聯。</span></p></section>
- <section><h2>解決方案</h2><p><span data-edit>以 AI 輔助開發互動元件，提供參數模擬、概念關聯和依據公司程序的決策引導。</span></p></section>
- <section><h2>我的角色</h2><p><span data-edit>知識架構整理、互動設計、開發與教學測試。</span></p></section>
- <section><h2>導入成效</h2><p><span data-edit>讓學員可在操作過程中理解參數、統計方法及決策影響，降低抽象概念的學習門檻。</span></p></section>
- </div><aside class="case-media"><div class="case-visual cover learning" data-media><div class="mini-chart"><div class="chart-grid"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="mini-control"><b></b><i></i></div></div><span class="cover-caption">專案架構示意</span></div><div class="edit-only media-actions"><label class="upload">上傳作品截圖<input type="file" accept="image/*" data-upload></label><button data-remove type="button">移除圖片</button></div><p class="muted">可在編輯模式替換為實際作品畫面。</p><div class="link-entry"><h3>作品連結</h3><p class="edit-only">輸入公開展示、GitHub 或介紹網址：</p><span class="edit-only" data-edit data-url>https://</span><a class="external text-link" hidden target="_blank" rel="noopener noreferrer">開啟作品 ↗</a><span class="no-url muted">尚未設定公開連結</span></div></aside></div>
- </section>
-<section class="panel resume-view" data-page="resume" hidden><div class="resume-intro"><h1>正式履歷</h1><button type="button" id="print2" class="primary">列印／儲存 PDF</button></div><article class="resume" id="resume">
-  <header class="header">
-    <h1 class="name" data-edit data-sync="name">你的姓名</h1>
-    <p class="role" data-edit data-sync="role">Digital Transformation × AI Solutions × Process Automation</p>
-    <div class="contact">
-      <span data-edit data-sync="location">台灣・台南</span><span data-edit data-sync="phone">09XX-XXX-XXX</span><span data-edit data-sync="email">your.email@example.com</span><span data-edit data-sync="linkedin">linkedin.com/in/your-profile</span>
-    </div>
-  </header>
-  <section class="section">
-    <h2 class="section-title">專業摘要 <small>PROFILE</small></h2>
-    <p data-edit data-sync="summary">具製造業品質管理與 ISO 系統實務經驗，擅長從現場需求出發，將複雜的作業流程轉化為可維護、可擴充的數位解決方案。結合 AI 輔助開發、企業流程自動化與資料分析，從需求評估、系統設計到實際導入，推動跨部門效率改善。</p>
-  </section>
-  <section class="section">
-    <h2 class="section-title">工作經歷 <small>EXPERIENCE</small></h2>
-    <div class="entry">
-      <div class="entry-heading"><h3><span data-edit data-sync="job">品質工程師／數位轉型專案負責人</span></h3><span class="period" data-edit data-sync="job-date">20XX.XX – 至今</span></div>
-      <p class="sub" data-edit data-sync="company">公司名稱｜製造業・品質管理</p>
-      <ul>
-        <li data-edit>主導品質流程數位化，將紙本資料、人工簽核與例行管理整合至企業應用系統。</li>
-        <li data-edit>負責跨部門需求分析、系統開發、導入驗證與使用者教育訓練。</li>
-        <li data-edit>以 Microsoft Power Platform 與 Web 技術開發自動化工具及視覺化管理儀表板。</li>
-      </ul>
-    </div>
-    <div class="entry">
-      <div class="entry-heading"><h3 data-edit>前一段工作職稱</h3><span class="period" data-edit>20XX.XX – 20XX.XX</span></div>
-      <p class="sub" data-edit>公司名稱｜部門名稱</p>
-      <ul><li data-edit>描述核心職責、專案貢獻與具體成果，建議以數據呈現改善幅度。</li></ul>
-    </div>
-  </section>
-  <section class="section">
-    <h2 class="section-title">代表專案 <small>SELECTED PROJECTS</small></h2>
-    <article class="project"><div class="entry-heading"><span class="project-name" data-edit data-sync="esop-title">ESOP 智慧文件檢視系統</span><span class="period" data-edit>React・Node.js・MongoDB</span></div><p data-edit>整合工單、文件版本與適用性判斷，讓現場即時取得正確版次文件；每月紙張使用量由約 6,000 張降至 20 張。</p></article>
-    <article class="project"><div class="entry-heading"><span class="project-name" data-edit data-sync="quality-title">品質巡檢與流程自動化平台</span><span class="period" data-edit>Power Platform</span></div><p data-edit>整合現場巡檢、異常通報與數據追蹤，改善重複登錄及人工彙整流程。</p></article>
-    <article class="project"><div class="entry-heading"><span class="project-name" data-edit data-sync="learning-title">AI 輔助互動式知識教材</span><span class="period" data-edit>AI・Web Application</span></div><p data-edit>將靜態教材轉化為互動式教學手冊，加入參數模擬與決策引導，提升知識理解與應用效率。</p></article>
-  </section>
-  <section class="section">
-    <h2 class="section-title">核心技能 <small>SKILLS</small></h2>
-    <div class="skills">
-      <span class="skill-label" data-edit>開發與整合</span><span data-edit>React、Node.js、MongoDB、REST API、AI 輔助開發</span>
-      <span class="skill-label" data-edit>流程與數據</span><span data-edit>Power Apps、Power Automate、Power BI、流程分析</span>
-      <span class="skill-label" data-edit>領域專業</span><span data-edit>ISO 9001、品質管理、文件管制、量測與製造流程</span>
-    </div>
-  </section>
-  <section class="section education">
-    <h2 class="section-title">教育背景 <small>EDUCATION</small></h2>
-    <div class="entry"><div class="entry-heading"><h3 data-edit>國立成功大學｜地球科學研究所・碩士</h3><span class="period" data-edit>20XX – 20XX</span></div></div>
-    <div class="entry"><div class="entry-heading"><h3 data-edit>國立臺中教育大學｜科學應用與推廣學系・學士</h3><span class="period" data-edit>20XX – 20XX</span></div></div>
-  </section>
-</article></section>
-</main></div>
-<script>
-(()=>{
- const pages=[...document.querySelectorAll('[data-page]')], links=[...document.querySelectorAll('[data-nav]')], edit=document.getElementById('edit'), hint=document.getElementById('hint');
- let editing=false;
- function refreshLinks(){document.querySelectorAll('.link-entry').forEach(el=>{const value=el.querySelector('[data-url]').textContent.trim(), link=el.querySelector('.external');let valid=false;try{const u=new URL(value);valid=['https:','http:'].includes(u.protocol)&&!!u.hostname;if(valid)link.href=u.href}catch{}link.hidden=!valid;el.querySelector('.no-url').hidden=valid;})}
- function route(){const key=location.hash.slice(1)||'home', page=pages.find(p=>p.dataset.page===key)||pages[0];pages.forEach(p=>p.hidden=p!==page);links.forEach(l=>{const active=l.dataset.nav===(page.dataset.page.startsWith('project-')?'portfolio':page.dataset.page);l.classList.toggle('active',active);if(active)l.setAttribute('aria-current','page');else l.removeAttribute('aria-current')});window.scrollTo(0,0);}
- function setEdit(on){editing=on;document.body.classList.toggle('editing',on);document.querySelectorAll('[data-edit]').forEach(el=>{if(on)el.setAttribute('contenteditable','plaintext-only');else el.removeAttribute('contenteditable')});edit.textContent=on?'完成編輯':'編輯內容';edit.setAttribute('aria-pressed',String(on));hint.textContent=on?'點擊虛線框修改內容，完成後儲存 HTML。':'履歷與作品集';refreshLinks()}
- document.addEventListener('input',ev=>{const el=ev.target.closest('[data-sync]');if(el)document.querySelectorAll('[data-sync]').forEach(other=>{if(other!==el && other.dataset.sync===el.dataset.sync)other.textContent=el.textContent});if(ev.target.closest('[data-url]'))refreshLinks()});
- edit.addEventListener('click',()=>setEdit(!editing));
- document.querySelectorAll('[data-upload]').forEach(input=>input.addEventListener('change',()=>{const file=input.files[0];if(!file)return;if(!file.type.startsWith('image/')){hint.textContent='請選擇圖片檔案。';return}if(file.size>8*1024*1024){hint.textContent='請選擇小於 8 MB 的圖片。';return}const reader=new FileReader();reader.onload=()=>{const box=input.closest('.case-media').querySelector('[data-media]');let img=box.querySelector('img');if(!img){img=document.createElement('img');img.alt='作品截圖';box.append(img)}img.src=reader.result;[...box.children].forEach(child=>{if(child!==img)child.hidden=true});hint.textContent='已加入圖片，請儲存 HTML。'};reader.readAsDataURL(file)}));
- document.querySelectorAll('[data-remove]').forEach(button=>button.addEventListener('click',()=>{const box=button.closest('.case-media').querySelector('[data-media]');box.querySelector('img')?.remove();[...box.children].forEach(child=>child.hidden=false)}));
- function printResume(){setEdit(false);location.hash='resume';route();window.print()}
- document.getElementById('print').addEventListener('click',printResume);document.getElementById('print2').addEventListener('click',printResume);
- document.getElementById('save').addEventListener('click',()=>{setEdit(false);const clone=document.documentElement.cloneNode(true);const blob=new Blob(['<!DOCTYPE html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='professional-portfolio.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);hint.textContent='已啟動 HTML 下載。'});
- window.addEventListener('hashchange',route);refreshLinks();route();setEdit(false);
-})();
-</script></body></html>
+    <!-- 先載入內容，再啟動網站。相對路徑同時支援個人首頁與專案子目錄。 -->
+    <script src="./content.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
